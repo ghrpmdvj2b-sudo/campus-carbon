@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>校园智控碳平台｜科技赋能校园碳核算与减排路径</title>
+  <meta name="description" content="高校校园碳核算、减排路径与可视化管理展示平台：范围1/2/3归集、因子匹配、指标矩阵、架构看板与决策建议。" />
+  <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;600;700;900&family=Avenir+Next:wght@400;500;600;700&display=swap" />
+  <script src="https://fastly.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <style>
+    :root{
+      --bg:#f7f8f7;--ink:#161c1b;--ink-2:#3d4744;--muted:#707d78;--line:rgba(20,55,46,.1);--card:rgba(255,255,255,.76);
+      --green:#0b6b4b;--green-2:#2fbd86;--green-soft:#e6f5ee;--blue:#0071e3;--cyan:#2f9fc7;--amber:#ff9f0a;
+      --shadow:0 24px 64px rgba(24,48,41,.12);--shadow-soft:0 10px 28px rgba(24,48,41,.07);--max:1080px;--side:92px;
+      --ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.17,.84,.28,1);
+      --font:"Avenir Next","Noto Sans SC",-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
+    }
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.65;overflow-x:hidden}
+    body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(1000px 560px at 18% -10%,rgba(52,199,138,.15),transparent 58%),radial-gradient(860px 520px at 92% 14%,rgba(50,173,230,.11),transparent 55%)}
+    a{color:inherit;text-decoration:none}.container{width:min(var(--max),calc(100% - var(--side) * 2));margin-inline:auto}
+    .nav-shell{position:sticky;top:14px;z-index:50;padding:0 calc(var(--side) * .55)}.nav{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:10px 15px;border-radius:26px;border:1px solid rgba(255,255,255,.62);background:rgba(255,255,255,.38);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);box-shadow:0 12px 34px rgba(24,48,41,.09)}
+    .brand{display:flex;align-items:center;gap:11px;min-width:0}.mark{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--green-2),var(--green));box-shadow:0 8px 20px rgba(15,122,85,.22)}.mark svg{width:20px;height:20px}.brand-text{display:flex;flex-direction:column;line-height:1.12}.brand-text strong{font-size:15px;font-weight:700}.brand-text span{font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+    .nav-links{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink-2)}.nav-links a{padding:9px 13px;border-radius:999px;opacity:.82;transition:opacity 180ms var(--ease),background 180ms var(--ease),transform 180ms var(--ease)}.nav-links a:hover,.nav-links a.active{opacity:1;background:rgba(15,122,85,.1);transform:translateY(-1px)}.nav-cta{margin-left:8px;padding:9px 16px;border-radius:999px;background:var(--blue);color:#fff;font-size:13px;transition:transform 180ms var(--ease),filter 180ms var(--ease)}.nav-cta:hover{transform:scale(1.03);filter:brightness(1.05)}
+    .page{min-height:calc(100vh - 92px);display:flex;align-items:center;padding:76px 0;position:relative}
+    .page::before{content:"";position:absolute;inset:30px calc(var(--side) * .55);border-radius:36px;background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.42);pointer-events:none}
+    .page-inner{position:relative;width:100%;max-width:min(calc(100% - 72px),var(--max));margin-inline:auto;padding:34px 36px;overflow:hidden}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--green);font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-bottom:16px}.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--green-2);box-shadow:0 0 16px rgba(52,199,138,.7)}
+    h1{margin:0 0 24px;font-size:clamp(38px,4.6vw,56px);line-height:1.08;letter-spacing:-.034em;font-weight:800}h2{margin:0 0 18px;font-size:clamp(27px,2.8vw,34px);line-height:1.18;letter-spacing:-.022em;font-weight:700}.lead{margin:0;color:var(--ink-2);font-size:clamp(16px,1.35vw,18px);max-width:560px;line-height:1.8}
+    .hero-grid{display:grid;grid-template-columns:1fr 1.02fr;gap:38px;align-items:center}.hero-visual{position:relative}.campus-photo{position:relative;border-radius:34px;overflow:hidden;border:1px solid rgba(255,255,255,.65);box-shadow:var(--shadow);background:#e8f1ec}.campus-photo img{display:block;width:100%;height:430px;object-fit:cover;transition:transform 900ms var(--ease)}.campus-photo:hover img{transform:scale(1.06)}.photo-mask{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,107,75,.04),rgba(11,107,75,.28));pointer-events:none}.photo-caption{position:absolute;left:22px;right:22px;bottom:20px;display:flex;justify-content:space-between;gap:16px;align-items:end;color:#fff}.photo-caption b{font-size:18px;letter-spacing:-.01em}.photo-caption span{font-size:12px;opacity:.86}.photo-source{position:absolute;right:18px;top:16px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.82);color:var(--ink-2);font-size:11px;backdrop-filter:blur(10px)}.photo-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}.photo-strip img{width:100%;height:118px;object-fit:cover;border-radius:22px;border:1px solid var(--line);box-shadow:var(--shadow-soft);transition:transform 240ms var(--ease),box-shadow 240ms var(--ease)}.photo-strip img:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+    .symmetric{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}.symmetric.reverse>.sym-copy{order:2}.symmetric.reverse>.sym-visual{order:1}.sym-copy{padding:8px 4px}.sym-visual{min-height:320px}
+    .hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin:32px 0}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:999px;border:1px solid transparent;font-weight:600;transition:transform 180ms var(--ease),filter 180ms var(--ease),background 180ms var(--ease)}.btn:active{transform:scale(.97)}.btn-primary{background:var(--blue);color:#fff;box-shadow:0 16px 34px rgba(0,113,227,.22)}.btn-primary:hover{filter:brightness(1.05)}.btn-ghost{border-color:rgba(20,55,46,.13);background:rgba(255,255,255,.65);color:var(--ink)}.btn-ghost:hover{background:#fff}
+    .hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}.stat{padding:18px;border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.62);box-shadow:var(--shadow-soft)}.stat b{display:block;font-size:25px;letter-spacing:-.03em;color:var(--green)}.stat span{font-size:12px;color:var(--muted);line-height:1.6}
+    .dashboard{padding:24px;border-radius:34px;background:rgba(255,255,255,.78);box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.65);backdrop-filter:blur(18px);overflow:hidden}.dash-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.dash-head strong{font-size:17px}.tags{display:flex;gap:8px;flex-wrap:wrap}.tag{font-size:12px;color:var(--ink-2);padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:#f7f9f8}
+    .dash-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}.chart-card{padding:20px;border:1px solid var(--line);border-radius:26px;background:#fbfcfb}.chart-title{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);margin-bottom:18px}
+    .bars3d{height:210px;display:flex;align-items:end;gap:16px;padding:0 8px}.bar3d{position:relative;flex:1;height:42%;border-radius:13px 13px 6px 6px;background:linear-gradient(180deg,var(--green-2),rgba(52,199,138,.24));transform-origin:bottom;animation:barRise 900ms var(--spring) both;transition:transform 420ms var(--spring),height 420ms var(--spring)}.bar3d::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(255,255,255,.28),transparent 42%)}.bar3d::after{content:"";position:absolute;left:10%;right:10%;bottom:-11px;height:10px;border-radius:50%;background:rgba(0,0,0,.12);filter:blur(4px)}.bar3d:nth-child(2){height:56%;animation-delay:80ms}.bar3d:nth-child(3){height:49%;animation-delay:160ms}.bar3d:nth-child(4){height:72%;animation-delay:240ms}.bar3d:nth-child(5){height:61%;animation-delay:320ms}.bar3d:nth-child(6){height:84%;animation-delay:400ms}.bar3d:nth-child(7){height:68%;animation-delay:480ms}@keyframes barRise{from{transform:scaleY(.28);opacity:.2}to{transform:scaleY(1);opacity:1}}
+    .side-panel{display:grid;gap:16px}.mini-card{padding:18px;border:1px solid var(--line);border-radius:22px;background:#fff}.mini-card span{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}.mini-card b{font-size:19px;letter-spacing:-.02em}.pulse-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green-2);margin-right:8px;box-shadow:0 0 0 0 rgba(52,199,138,.5);animation:pulseDot 1.8s infinite}@keyframes pulseDot{70%{box-shadow:0 0 0 10px rgba(52,199,138,0)}100%{box-shadow:0 0 0 0 rgba(52,199,138,0)}}
+    .radar-wrap{position:relative;height:168px;display:grid;place-items:center;border:1px solid var(--line);border-radius:22px;background:#fbfcfb;overflow:hidden}.radar-ring{position:absolute;border:1px solid rgba(15,122,85,.14);border-radius:50%}.radar-ring.r1{width:86px;height:86px}.radar-ring.r2{width:132px;height:132px}.radar-ring.r3{width:176px;height:176px}.radar-polygon{position:absolute;width:132px;height:132px;clip-path:polygon(50% 8%,78% 34%,68% 82%,30% 78%,18% 34%);background:linear-gradient(135deg,rgba(52,199,138,.34),rgba(50,173,230,.16));border:1px solid rgba(15,122,85,.32);animation:radarBreathe 3.4s ease-in-out infinite}.radar-axis{position:absolute;left:50%;top:50%;width:1px;height:88px;background:rgba(0,0,0,.08);transform-origin:bottom}.radar-axis.a1{transform:translateX(-50%) rotate(0deg)}.radar-axis.a2{transform:translateX(-50%) rotate(72deg)}.radar-axis.a3{transform:translateX(-50%) rotate(144deg)}.radar-axis.a4{transform:translateX(-50%) rotate(216deg)}.radar-axis.a5{transform:translateX(-50%) rotate(288deg)}@keyframes radarBreathe{0%,100%{transform:scale(.96);opacity:.8}50%{transform:scale(1.04);opacity:1}}
+    .section-title{max-width:720px;margin-bottom:34px}.section-title p{color:var(--muted);font-size:16px;line-height:1.7;margin:0}.card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:start}.card{padding:28px;border:1px solid var(--line);border-radius:26px;background:var(--card);box-shadow:var(--shadow-soft);cursor:pointer;text-align:left;transition:transform 240ms var(--spring),box-shadow 240ms var(--ease),background 240ms var(--ease),border-color 240ms var(--ease),outline-color 240ms var(--ease);break-inside:avoid;overflow:visible;position:relative;outline:1px solid transparent;outline-offset:4px}.card::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(52,199,138,.1),transparent 45%);opacity:0;transition:opacity 240ms var(--ease);pointer-events:none}.card:hover{transform:translateY(-8px) scale(1.015);box-shadow:var(--shadow);border-color:rgba(11,107,75,.22)}.card:hover::before{opacity:1}.card:active{transform:scale(.98)}.card:focus-visible,.step:focus-visible,.info-card:focus-visible,.node:focus-visible{outline-color:var(--green-2)}.card.active-card{border-color:rgba(11,107,75,.26);background:#fff}.icon{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;margin-bottom:20px;background:var(--green-soft);color:var(--green);font-size:21px;transition:transform 240ms var(--spring),box-shadow 240ms var(--ease)}.card:hover .icon{transform:translateY(-3px) rotate(-4deg);box-shadow:0 12px 24px rgba(52,199,138,.18)}.card h3{margin:0 0 10px;font-size:18px;letter-spacing:-.012em}.card p{margin:0;color:var(--muted);font-size:15px;line-height:1.7}.card-link{display:inline-flex;align-items:center;gap:6px;margin-top:16px;color:var(--blue);font-size:14px;font-weight:600;transition:gap 200ms var(--ease)}.card:hover .card-link{gap:10px}
+    .detail{display:none}.detail h4{margin:0 0 10px;font-size:15px;font-weight:700}.detail ul{margin:0;padding-left:18px;color:var(--ink-2);display:grid;gap:8px;font-size:14px;line-height:1.7}
+    .modal-backdrop{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:28px;background:rgba(16,22,20,.34);backdrop-filter:blur(10px) saturate(160%);-webkit-backdrop-filter:blur(10px) saturate(160%);opacity:0;pointer-events:none;transition:opacity 240ms var(--ease)}.modal-backdrop.show{opacity:1;pointer-events:auto}.modal{width:min(680px,calc(100vw - 56px));max-height:min(72vh,640px);overflow:auto;padding:32px;border-radius:30px;background:rgba(255,255,255,.94);box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.72);transform:translateY(22px) scale(.96);opacity:0;transition:opacity 240ms var(--ease),transform 260ms var(--spring)}.modal-backdrop.show .modal{transform:translateY(0) scale(1);opacity:1}.modal-top{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}.modal-top .icon{margin-bottom:14px}.modal h3{margin:0 0 8px;font-size:24px;letter-spacing:-.02em}.modal .modal-lead{margin:0;color:var(--muted);line-height:1.75}.modal-close{width:38px;height:38px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink-2);display:grid;place-items:center;cursor:pointer;font-size:20px;transition:transform 180ms var(--ease),background 180ms var(--ease)}.modal-close:hover{background:#f7faf9}.modal-close:active{transform:scale(.94)}.modal .detail{display:block}.modal .detail ul{font-size:15px;gap:10px}.modal-tag{display:inline-flex;margin-top:18px;padding:7px 12px;border-radius:999px;background:var(--green-soft);color:var(--green);font-size:12px;font-weight:600}
+    .demo-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:stretch}.product-mockup{position:relative;border:1px solid var(--line);border-radius:28px;background:#fff;overflow:hidden;box-shadow:var(--shadow-soft);min-height:390px}.mockup-bar{display:flex;gap:7px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line);background:#fbfcfb}.mockup-bar i{width:10px;height:10px;border-radius:50%;background:#dbe5e0}.mockup-bar span{margin-left:8px;font-size:12px;color:var(--muted)}.mockup-body{display:grid;grid-template-columns:178px 1fr;min-height:330px}.mockup-side{padding:22px 16px;border-right:1px solid var(--line);background:#f7fbf8;display:grid;gap:10px;align-content:start}.mockup-side b{padding:13px 15px;border-radius:14px;background:#fff;color:var(--green);font-size:13px;box-shadow:var(--shadow-soft)}.mockup-side span{padding:12px 15px;border-radius:14px;font-size:12px;color:var(--muted);background:#fff;transition:transform 180ms var(--ease),color 180ms var(--ease)}.mockup-side span:hover{transform:translateX(4px);color:var(--green)}.mockup-main{padding:22px;display:grid;gap:20px;align-content:start}.mockup-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.mockup-kpi{padding:18px;border-radius:18px;background:var(--green-soft)}.mockup-kpi small{display:block;font-size:11px;color:var(--muted);margin-bottom:8px}.mockup-kpi b{font-size:20px;color:var(--green)}.mockup-chart{position:relative;height:190px;border-radius:18px;background:#fbfcfb;border:1px solid var(--line);overflow:hidden}.mockup-chart svg{width:100%;height:100%}.panel-card{padding:28px;border:1px solid var(--line);border-radius:32px;background:var(--card);box-shadow:var(--shadow-soft);display:grid;gap:22px;align-content:start}.strips{display:grid;gap:18px}.strip{padding:20px;border:1px solid var(--line);border-radius:22px;background:#fff}.strip-head{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin-bottom:12px;color:var(--ink-2)}.strip-bar{height:12px;border-radius:999px;background:#eeeeef;overflow:hidden}.strip-bar i{display:block;height:100%;width:72%;border-radius:inherit;background:linear-gradient(90deg,var(--green),var(--cyan));transform-origin:left;animation:stripLoad 1200ms var(--spring) both}.strip:nth-child(2) .strip-bar i{width:58%;animation-delay:150ms}.strip:nth-child(3) .strip-bar i{width:84%;animation-delay:300ms}@keyframes stripLoad{from{width:0}to{width:var(--w,72%)}}
+    .demo-grid2{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}.demo-mini{padding:24px;border:1px solid var(--line);border-radius:26px;background:#fff;box-shadow:var(--shadow-soft);display:grid;gap:14px;align-content:start;min-height:220px}.demo-mini h3{margin:0;font-size:16px}.demo-mini p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}.metric-row{display:flex;justify-content:space-between;gap:10px;margin-top:0;padding:12px 14px;border-radius:16px;background:#f7faf9;font-size:13px;color:var(--ink-2)}.metric-row b{color:var(--green)}
+    .campus-scene{position:relative;min-height:300px;border:1px solid var(--line);border-radius:28px;background:linear-gradient(180deg,rgba(50,173,230,.08),rgba(52,199,138,.05)),#fff;overflow:hidden}.building{position:absolute;bottom:58px;border:1px solid var(--line);background:linear-gradient(180deg,#f7f7f9,#ececef);border-radius:16px 16px 4px 4px}.building::before{content:"";position:absolute;inset:16px 12px;background:linear-gradient(rgba(15,122,85,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(15,122,85,.12) 1px,transparent 1px);background-size:18px 18px}.b1{left:10%;width:105px;height:132px}.b2{left:30%;width:135px;height:178px}.b3{right:26%;width:100px;height:116px}.b4{right:9%;width:130px;height:154px}.campus-road{position:absolute;left:0;right:0;bottom:34px;height:24px;background:rgba(0,0,0,.06);transform:skewY(-3deg)}.data-particle{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--green-2);box-shadow:0 0 16px rgba(52,199,138,.6);animation:particleFlow 3.2s linear infinite}.data-particle.p1{left:18%;bottom:74px}.data-particle.p2{left:42%;bottom:100px;animation-delay:1s}.data-particle.p3{right:30%;bottom:72px;animation-delay:2s}@keyframes particleFlow{0%{transform:translate(0,0);opacity:0}18%{opacity:1}100%{transform:translate(58px,-58px);opacity:0}}
+    .donut{position:relative;width:108px;height:108px;margin:4px auto 0;border-radius:50%;background:conic-gradient(var(--green) 0 72%,#e9efec 72% 100%)}.donut::after{content:"";position:absolute;inset:18px;border-radius:50%;background:#fff}.donut span{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;color:var(--green);z-index:1}.heatmap{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:4px}.heat{height:28px;border-radius:10px;background:rgba(52,199,138,.18);animation:heatPulse 2.6s ease-in-out infinite}.heat:nth-child(2){background:rgba(52,199,138,.34)}.heat:nth-child(3){background:rgba(52,199,138,.55)}.heat:nth-child(4){background:rgba(255,159,10,.32)}.heat:nth-child(5){background:rgba(52,199,138,.26)}.heat:nth-child(7){background:rgba(52,199,138,.46)}.heat:nth-child(8){background:rgba(52,199,138,.22)}.heat:nth-child(9){background:rgba(52,199,138,.38)}.heat:nth-child(10){background:rgba(52,199,138,.5)}.heat:nth-child(12){background:rgba(255,159,10,.25)}.heat:nth-child(13){background:rgba(52,199,138,.3)}.heat:nth-child(14){background:rgba(52,199,138,.44)}.heat:nth-child(15){background:rgba(52,199,138,.2)}.heat:nth-child(16){background:rgba(52,199,138,.33)}@keyframes heatPulse{50%{opacity:.62}}
+    .flow-rail{position:relative;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.flow-pill{position:relative;padding:13px 12px;border:1px solid var(--line);border-radius:18px;background:#fff;font-size:12px;text-align:center}.flow-pill::after{content:"";position:absolute;right:-13px;top:50%;width:10px;height:2px;background:var(--green-2)}.flow-pill:last-child::after{display:none}.flow-pill i{display:block;width:24px;height:24px;margin:0 auto 8px;border-radius:9px;background:var(--green-soft);color:var(--green)}
+    .workflow{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;counter-reset:step}.step{position:relative;padding:26px;border:1px solid var(--line);border-radius:26px;background:var(--card);box-shadow:var(--shadow-soft);overflow:hidden;cursor:pointer;transition:transform 240ms var(--spring),box-shadow 240ms var(--ease),border-color 240ms var(--ease),outline-color 240ms var(--ease);outline:1px solid transparent;outline-offset:4px}.step::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--green-2),var(--green));transform:scaleY(0);transform-origin:top;transition:transform 240ms var(--spring)}.step:hover{transform:translateY(-7px);box-shadow:var(--shadow);border-color:rgba(11,107,75,.22)}.step:hover::after{transform:scaleY(1)}.step:active{transform:scale(.98)}.flow-step{position:absolute;right:22px;top:20px;font-size:28px;font-weight:700;color:rgba(15,122,85,.18)}.step h3{margin:0 0 10px;font-size:17px}.step p{margin:0;color:var(--muted);font-size:14px}.mini-track{height:8px;border-radius:999px;background:#eeeeef;margin-top:18px;overflow:hidden}.mini-track i{display:block;height:100%;width:var(--p,70%);border-radius:inherit;background:linear-gradient(90deg,var(--green),var(--green-2));animation:miniTrack 1100ms var(--spring) both}@keyframes miniTrack{from{width:0}}
+    .step:hover,.demo-mini:hover,.panel-card:hover{transform:translateY(-4px)}.step,.demo-mini{transition:transform 220ms var(--ease),box-shadow 220ms var(--ease),border-color 220ms var(--ease)}
+    .flow-mini{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.flow-mini span{font-size:12px;color:var(--ink-2);padding:5px 9px;border:1px solid var(--line);border-radius:999px;background:#f7faf9}
+    .sym-panel{padding:28px;border:1px solid var(--line);border-radius:32px;background:var(--card);box-shadow:var(--shadow-soft)}.sym-panel h2{max-width:520px}.sym-panel p{color:var(--muted);line-height:1.75}
+    .line-chart{position:relative;height:220px;border:1px solid var(--line);border-radius:24px;background:#fbfcfb;overflow:hidden}.line-chart svg{width:100%;height:100%}.line-path{stroke-dasharray:420;stroke-dashoffset:420;animation:lineDraw 1800ms var(--spring) 120ms forwards}.area-path{opacity:0;animation:areaIn 900ms var(--ease) 900ms forwards}.dot{opacity:0;animation:dotIn 300ms var(--ease) forwards}.dot.d1{animation-delay:700ms}.dot.d2{animation-delay:1000ms}.dot.d3{animation-delay:1300ms}.dot.d4{animation-delay:1600ms}@keyframes lineDraw{to{stroke-dashoffset:0}}@keyframes areaIn{to{opacity:1}}@keyframes dotIn{to{opacity:1}}
+    .reduction-cycle{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:18px;border:1px solid var(--line);border-radius:24px;background:#fbfcfb}.cycle-node{padding:16px;border-radius:18px;background:#fff;border:1px solid var(--line);text-align:center}.cycle-node b{display:block;margin-bottom:6px}.cycle-node span{font-size:12px;color:var(--muted)}.cycle-node::after{content:"→";position:absolute;right:-9px;top:50%;color:var(--green-2);font-weight:700}.cycle-node:last-child::after{display:none}
+    .toast{position:fixed;right:28px;bottom:28px;z-index:100;display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:20px;background:rgba(22,28,27,.92);color:#fff;box-shadow:var(--shadow);transform:translateY(18px);opacity:0;pointer-events:none;transition:opacity 240ms var(--ease),transform 240ms var(--spring)}.toast.show{transform:translateY(0);opacity:1;pointer-events:auto}.toast .toast-dot{width:10px;height:10px;border-radius:50%;background:var(--green-2);box-shadow:0 0 14px rgba(52,199,138,.8)}.toast small{color:rgba(255,255,255,.72)}
+    .drag-list{display:grid;gap:10px}.drag-item{padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:space-between;cursor:grab;transition:transform 180ms var(--ease),box-shadow 180ms var(--ease)}.drag-item:active{cursor:grabbing;transform:scale(.98)}.drag-item.dragging{opacity:.55;box-shadow:var(--shadow-soft)}.drag-handle{color:var(--muted);letter-spacing:2px}
+    .arch{position:relative;padding:30px;border:1px solid var(--line);border-radius:34px;background:linear-gradient(145deg,#f7fbf8,#eef6f2);box-shadow:var(--shadow-soft);overflow:hidden;color:var(--ink-2)}.arch::before{content:"";position:absolute;inset:0;background:radial-gradient(520px 260px at 18% 0%,rgba(52,199,138,.16),transparent 60%),radial-gradient(460px 260px at 86% 20%,rgba(47,159,199,.13),transparent 60%);pointer-events:none}.arch-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:22px}.arch-layer{display:grid;grid-template-columns:160px 1fr;gap:16px;align-items:stretch;padding:16px 0}.arch-layer + .arch-layer{border-top:1px solid rgba(11,107,75,.1)}.layer-name{display:flex;align-items:center;gap:10px;padding:18px;border-radius:20px;background:rgba(255,255,255,.72);border:1px solid rgba(11,107,75,.12);font-weight:700}.layer-name::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--green-2);box-shadow:0 0 12px rgba(52,199,138,.65)}.layer-nodes{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.node{position:relative;padding:18px;border:1px solid rgba(11,107,75,.12);border-radius:18px;background:rgba(255,255,255,.82);text-align:center;backdrop-filter:blur(12px);transition:transform 220ms var(--ease),box-shadow 220ms var(--ease),border-color 220ms var(--ease)}.node:hover{transform:translateY(-3px);box-shadow:var(--shadow-soft);border-color:rgba(11,107,75,.24)}.node::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(52,199,138,.1),transparent 45%);opacity:.7;pointer-events:none}.node b{position:relative;display:block;margin-bottom:6px}.node span{position:relative;font-size:12px;color:var(--muted)}.arch-chart{position:relative;padding:22px;border:1px solid rgba(11,107,75,.12);border-radius:26px;background:rgba(255,255,255,.78);display:grid;gap:18px}.arch-chart h3{margin:0;font-size:16px}.arch-bars{display:grid;gap:14px}.arch-bar{display:grid;grid-template-columns:110px 1fr 42px;gap:12px;align-items:center;font-size:12px;color:var(--ink-2)}.arch-bar-track{height:10px;border-radius:999px;background:rgba(11,107,75,.1);overflow:hidden}.arch-bar-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--green),var(--green-2));animation:miniTrack 1100ms var(--spring) both}.arch-flow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.arch-flow-node{padding:13px;border:1px solid rgba(11,107,75,.12);border-radius:16px;text-align:center;font-size:12px;background:#fbfcfb;transition:transform 200ms var(--spring),box-shadow 200ms var(--ease),border-color 200ms var(--ease)}.arch-flow-node:hover{transform:translateY(-5px) scale(1.03);box-shadow:var(--shadow-soft);border-color:rgba(11,107,75,.24)}.arch-flow-node b{display:block;margin-bottom:4px;color:var(--green)}.arch-mini{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}.arch-line{position:relative;height:150px;border:1px solid rgba(11,107,75,.1);border-radius:20px;padding:14px;background:#fff}.arch-line svg{width:100%;height:100%}.arch-radar{display:grid;align-items:center;gap:10px;border:1px solid rgba(11,107,75,.1);border-radius:20px;padding:14px;background:#fff}.arch-radar-bars{display:grid;gap:9px}.arch-radar-bars span{display:grid;grid-template-columns:68px 1fr 34px;gap:8px;align-items:center;font-size:11px;color:var(--muted)}.arch-radar-bars em{font-style:normal}.arch-radar-bars i{height:7px;border-radius:999px;background:linear-gradient(90deg,var(--green-2),var(--cyan));animation:miniTrack 1100ms var(--spring) both}
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:22px}.check-list{list-style:none;margin:0;padding:0;display:grid;gap:17px}.check-list li{display:grid;grid-template-columns:28px 1fr;gap:12px;color:var(--ink-2)}.check-list li::before{content:"✓";width:28px;height:28px;border-radius:10px;display:grid;place-items:center;background:var(--green-soft);color:var(--green);font-weight:700}
+    .model-grid{display:grid;grid-template-columns:1.35fr .85fr;gap:24px;align-items:stretch}.legend-3d{display:grid;gap:12px;margin-top:18px}.legend-row{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:14px;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 10px 24px rgba(24,48,41,.08);transform:perspective(500px) rotateX(4deg);transition:transform 220ms var(--spring),box-shadow 220ms var(--ease)}.legend-row:hover{transform:perspective(500px) rotateX(0) translateY(-3px);box-shadow:var(--shadow-soft)}.legend-chip{position:relative;width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,var(--green-2),var(--green));box-shadow:0 10px 18px rgba(15,122,85,.2),inset 0 1px 0 rgba(255,255,255,.35)}.legend-chip.c2{background:linear-gradient(135deg,#4aa9df,var(--cyan))}.legend-chip.c3{background:linear-gradient(135deg,#8fd6a8,var(--green-2))}.legend-body{display:grid;gap:4px}.legend-body b{font-size:14px}.legend-body span{font-size:12px;color:var(--muted);line-height:1.6}.legend-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.legend-meta em{font-style:normal;font-size:11px;color:var(--green);padding:4px 8px;border-radius:999px;background:var(--green-soft)}.three-stage{position:relative;width:100%;min-height:620px;height:100%;border-radius:34px;overflow:hidden;background:linear-gradient(160deg,rgba(232,243,233,.72),rgba(242,248,251,.68));border:1px solid rgba(11,107,75,.1)}.three-stage canvas{display:block}.three-fallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:13px}.three-label{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.92);border:1px solid rgba(11,107,75,.14);color:var(--green);font-size:12px;font-weight:700;box-shadow:0 8px 20px rgba(24,48,41,.12);pointer-events:none;z-index:6}.model-stage{position:relative;border:1px solid var(--line);border-radius:34px;background:linear-gradient(155deg,rgba(255,255,255,.86),rgba(230,245,238,.72));box-shadow:var(--shadow-soft);padding:0;overflow:hidden;perspective:1300px;min-height:620px}.model-stage::before{content:"";position:absolute;inset:0;background:radial-gradient(360px 220px at 50% 18%,rgba(52,199,138,.16),transparent 60%);pointer-events:none}.model-frame{position:relative;display:grid;place-items:stretch;min-height:620px;height:100%;transform-style:preserve-3d;cursor:grab;user-select:none;touch-action:none}.model-frame.dragging{cursor:grabbing}.campus3d{position:relative;width:min(560px,100%);height:380px;transform-style:preserve-3d;transform:rotateX(56deg) rotateZ(-28deg) rotateY(10deg)}.campus-ground{position:absolute;inset:34px;border-radius:34px;background:linear-gradient(135deg,#e8f3e9,#d6ecdf);border:1px solid rgba(11,107,75,.14);box-shadow:inset 0 0 60px rgba(52,199,138,.12),0 34px 54px rgba(24,48,41,.16);transform:translateZ(-24px)}.campus-road{position:absolute;left:12%;right:12%;top:46%;height:34px;background:rgba(255,255,255,.55);border-radius:999px;transform:rotate(-8deg) translateZ(-8px)}.campus-road::before{content:"";position:absolute;left:12%;right:12%;top:46%;height:18px;background:rgba(255,255,255,.38);border-radius:999px;transform:rotate(72deg)}.b3{position:absolute;transform-style:preserve-3d;cursor:pointer;transition:transform 220ms var(--spring),box-shadow 220ms var(--ease)}.b3 .front,.b3 .side,.b3 .roof{position:absolute;inset:0;border-radius:14px}.b3 .front{background:#fff;border:1px solid rgba(11,107,75,.14);backface-visibility:hidden;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}.b3 .front::before{content:"";position:absolute;inset:10px;border-radius:9px;background:linear-gradient(rgba(15,122,85,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(15,122,85,.13) 1px,transparent 1px);background-size:16px 16px}.b3 .side{left:100%;top:0;width:30px;background:#d9e7df;transform-origin:left;transform:rotateY(-90deg)}.b3 .roof{bottom:100%;height:30px;background:#eaf4ee;transform-origin:bottom;transform:rotateX(90deg)}.b3 b{position:relative;z-index:2;font-size:12px;color:var(--green)}.b3:hover{transform:translateZ(26px)}.b3:hover .front{box-shadow:0 0 0 1px rgba(52,199,138,.35),0 24px 38px rgba(24,48,41,.2)}.b3 .shadow{position:absolute;left:8px;right:-8px;bottom:-12px;height:16px;border-radius:12px;background:rgba(15,122,85,.18);filter:blur(3px)}.b3.teach{left:12%;top:18%;width:118px;height:96px;transform:translateZ(42px)}.b3.dorm{right:12%;top:16%;width:128px;height:108px;transform:translateZ(56px)}.b3.canteen{left:18%;bottom:18%;width:104px;height:78px;transform:translateZ(30px)}.b3.canteen .front{background:#fff7ef}.b3.office{right:18%;bottom:18%;width:110px;height:82px;transform:translateZ(36px)}.b3.data{left:40%;top:28%;width:112px;height:82px;transform:translateZ(48px)}.b3.data .front{background:#f2f8fb}.b3.park{left:38%;bottom:16%;width:110px;height:58px;transform:translateZ(22px)}.b3.green{right:34%;bottom:16%;width:96px;height:62px;transform:translateZ(18px)}.b3.green .front{background:#eef8ef}.b3.waste{right:8%;bottom:10%;width:92px;height:56px;transform:translateZ(20px)}.b3 .tree{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--green-2);box-shadow:0 0 14px rgba(52,199,138,.55);z-index:3}.b3 .tree.t1{right:12%;top:12%}.b3 .tree.t2{left:14%;bottom:14%}.drag-hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.82);border:1px solid var(--line);font-size:12px;color:var(--muted);z-index:5}.time-orbit{position:absolute;inset:10px;border:1px solid rgba(11,107,75,.16);border-radius:34px;transform-style:preserve-3d;animation:timeSpin 12s linear infinite}.time-orbit::before{content:"T+1";position:absolute;left:18%;top:-12px;padding:5px 10px;border-radius:999px;background:var(--green);color:#fff;font-size:11px;box-shadow:0 0 18px rgba(52,199,138,.5)}.time-orbit.o2{inset:34px;border-color:rgba(47,159,199,.18);animation-duration:18s;animation-direction:reverse}.time-orbit.o2::before{content:"T+2";left:auto;right:16%;top:auto;bottom:-12px;background:var(--cyan)}@keyframes timeSpin{to{transform:rotateZ(360deg)}}.model-orbit{position:absolute;inset:24px;border:1px dashed rgba(11,107,75,.18);border-radius:32px;animation:orbitSpin 18s linear infinite}.model-orbit::before{content:"";position:absolute;left:12px;top:18px;width:10px;height:10px;border-radius:50%;background:var(--green-2);box-shadow:0 0 18px rgba(52,199,138,.7)}.model-orbit.o2{inset:48px;animation-duration:26s;animation-direction:reverse}.model-orbit.o2::before{left:auto;right:18px;top:auto;bottom:20px;background:var(--cyan)}@keyframes orbitSpin{to{transform:rotate(360deg)}}.model-side{display:grid;gap:18px}.formula-card{padding:24px;border:1px solid var(--line);border-radius:26px;background:#fff;box-shadow:var(--shadow-soft)}.formula-card h3{margin:0 0 14px;font-size:18px}.formula{display:grid;gap:12px}.formula-main{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:18px;border-radius:20px;background:var(--green-soft);font-weight:700;color:var(--green);font-size:18px}.formula-main em{font-style:normal;color:var(--cyan)}.formula-notes{display:grid;gap:8px;margin:0;padding-left:18px;color:var(--ink-2);font-size:14px}.scope-tags{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.scope-tag{padding:13px;border:1px solid var(--line);border-radius:18px;background:#fbfcfb;text-align:center}.scope-tag b{display:block;color:var(--green);margin-bottom:4px}.scope-tag span{font-size:12px;color:var(--muted)}.model-cards{display:grid;gap:14px}.info-card{padding:20px;border:1px solid var(--line);border-radius:22px;background:#fff;box-shadow:var(--shadow-soft);transition:transform 240ms var(--spring),box-shadow 240ms var(--ease),border-color 240ms var(--ease),outline-color 240ms var(--ease);outline:1px solid transparent;outline-offset:4px;cursor:pointer}.info-card:hover{transform:translateY(-6px) scale(1.01);box-shadow:var(--shadow);border-color:rgba(11,107,75,.22)}.info-card h3{margin:0 0 8px;font-size:16px}.info-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}.info-list{display:grid;gap:8px;margin:10px 0 0;padding-left:18px;color:var(--ink-2);font-size:13px;line-height:1.7}
+    .matrix{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.matrix-cell{padding:18px;border:1px solid var(--line);border-radius:20px;background:#fbfcfb}.matrix-cell b{display:block;color:var(--green);margin-bottom:6px}.matrix-cell span{font-size:13px;color:var(--muted)}
+    .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;align-items:stretch}.flow-node{position:relative;padding:22px 18px;border:1px solid var(--line);border-radius:22px;background:var(--card);text-align:center;box-shadow:var(--shadow-soft)}.flow-node:not(:last-child)::after{content:"→";position:absolute;right:-16px;top:50%;transform:translateY(-50%);color:var(--green)}.flow-node b{display:block;margin-bottom:8px}.flow-node span{font-size:13px;color:var(--muted)}
+    .cta{padding:48px 34px;border:1px solid var(--line);border-radius:36px;background:linear-gradient(135deg,rgba(255,255,255,.86),var(--green-soft));text-align:center;box-shadow:var(--shadow-soft)}.cta p{color:var(--muted);max-width:620px;margin:0 auto 26px}
+    footer{padding:34px 0 44px;color:var(--muted);font-size:13px}.footer-inner{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+    .reveal{opacity:0;transform:translateY(22px);transition:opacity 700ms var(--ease),transform 700ms var(--ease)}.reveal.in{opacity:1;transform:none}.stagger > *{transition-delay:calc(var(--i,0) * 70ms)}.model-img{transition-property:transform,box-shadow}
+    @media (hover:hover) and (pointer:fine){.card:hover{transform:translateY(-6px)}.btn:hover{filter:brightness(1.04)}}
+    @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.bar3d,.strip-bar i,.detail.open,.data-particle,.heat,.radar-polygon,.pulse-dot,.mini-track i,.campus3d,.time-orbit{transition:none!important;animation:none!important}}
+    @media (prefers-reduced-transparency:reduce){.nav{background:rgba(255,255,255,.96);backdrop-filter:none}.card,.panel-card{background:#fff}}
+    @media (max-width:1020px){.hero-grid,.dash-grid,.split,.demo-grid,.demo-layout,.symmetric,.model-grid{grid-template-columns:1fr}.mockup-body{grid-template-columns:1fr;min-height:auto}.mockup-side{border-right:0;border-bottom:1px solid var(--line);grid-template-columns:repeat(2,1fr)}.product-mockup{min-height:auto}.campus-photo img{height:320px}.photo-strip{grid-template-columns:repeat(3,1fr)}.photo-strip img{height:92px}.card-grid,.workflow,.demo-grid2{grid-template-columns:repeat(2,1fr)}.arch-layer{grid-template-columns:1fr}.layer-nodes{grid-template-columns:repeat(2,1fr)}.flow{grid-template-columns:1fr 1fr}.flow-node:not(:last-child)::after{display:none}.symmetric.reverse>.sym-copy,.symmetric.reverse>.sym-visual{order:initial}.reduction-cycle{grid-template-columns:repeat(2,1fr)}.cycle-node::after{display:none}}
+    @media (max-width:720px){:root{--side:22px}.container{width:min(100% - 44px,var(--max))}.nav-shell{padding:0 22px}.nav{padding:10px 12px}.nav-links{display:none}.page{padding:36px 0;min-height:auto}.page::before{inset:14px 22px}.page-inner{max-width:calc(100% - 28px);padding:20px 14px}.hero-stats,.card-grid,.workflow,.layer-nodes,.flow,.matrix,.demo-layout,.demo-grid2{grid-template-columns:1fr}.dashboard{border-radius:26px;padding:18px}.bars3d{gap:8px;height:170px}.building{transform:scale(.82);transform-origin:bottom}.flow-rail,.reduction-cycle{grid-template-columns:1fr 1fr;gap:12px}.flow-pill::after{display:none}.toast{right:16px;left:16px;bottom:16px}.modal-backdrop{padding:18px}.modal{padding:24px;border-radius:24px}h1{letter-spacing:-.025em}.campus3d{height:320px}.b3{transform:scale(.82)}.b3.teach{left:8%}.b3.dorm{right:8%}.b3.canteen{left:10%}.b3.office{right:10%}.b3.data{left:36%}.b3.park{left:34%}.b3.green{right:30%}.b3.waste{right:4%}}
+    /* ===== 整体布局与交互精修 ===== */
+    :root{--max:1200px;--gutter:clamp(18px,3.2vw,48px)}
+    .nav-shell{width:min(var(--max),calc(100% - var(--gutter) * 2 - 56px));margin-inline:auto;padding:0}
+    .page::before{inset:24px var(--gutter)}
+    .page-inner{max-width:var(--max);padding:34px 30px}
+    .container{width:min(var(--max),calc(100% - var(--gutter) * 2 - 56px))}
+    .section-title{max-width:780px;margin-bottom:30px}
+    .section-title p{font-size:15px}
+
+    .scroll-progress{position:fixed;left:0;right:0;top:0;height:3px;z-index:120;pointer-events:none;background:transparent}
+    .scroll-progress i{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:left center;background:linear-gradient(90deg,var(--green),var(--green-2),var(--cyan));border-radius:0 999px 999px 0}
+    .back-top{position:fixed;right:26px;bottom:28px;z-index:80;width:46px;height:46px;border:1px solid rgba(11,107,75,.16);border-radius:50%;background:rgba(255,255,255,.88);color:var(--green);font-size:20px;line-height:1;box-shadow:var(--shadow-soft);backdrop-filter:blur(14px);cursor:pointer;opacity:0;transform:translateY(14px) scale(.92);pointer-events:none;transition:opacity 220ms var(--ease),transform 220ms var(--spring),box-shadow 220ms var(--ease)}
+    .back-top.show{opacity:1;transform:none;pointer-events:auto}
+    .back-top:hover{box-shadow:var(--shadow);transform:translateY(-3px)}
+
+    .demo-layout{grid-template-columns:minmax(0,1.42fr) minmax(310px,.82fr);gap:20px}
+    .product-mockup{display:flex;flex-direction:column}
+    .mockup-body{flex:1}
+    .demo-grid2{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:20px}
+    .demo-mini{padding:22px 20px;min-height:0;cursor:pointer}
+    .demo-mini p{font-size:12.5px;line-height:1.65}
+    .demo-mini .metric-row{flex-direction:column;align-items:flex-start;gap:5px;padding:11px 12px;font-size:12px}
+    .demo-mini .metric-row b{font-size:13px;line-height:1.45}
+    .mockup-side span{cursor:pointer;user-select:none}
+    .mockup-side span.active{background:linear-gradient(135deg,var(--green),#0e805a);color:#fff;box-shadow:0 10px 20px rgba(11,107,75,.2)}
+    .mockup-kpi{transition:transform 220ms var(--spring),box-shadow 220ms var(--ease)}
+    .mockup-kpi:hover{transform:translateY(-3px);box-shadow:var(--shadow-soft)}
+    .heat{cursor:pointer;transition:transform 180ms var(--spring),box-shadow 180ms var(--ease)}
+    .heat:hover{transform:scale(1.14);box-shadow:0 8px 16px rgba(11,107,75,.16)}
+
+    .matrix-cell,.cycle-node,.arch-flow-node,.legend-row,.metric-row{transition:transform 220ms var(--spring),box-shadow 220ms var(--ease),border-color 220ms var(--ease)}
+    .matrix-cell:hover,.cycle-node:hover{transform:translateY(-3px);box-shadow:var(--shadow-soft);border-color:rgba(11,107,75,.22)}
+    .sym-panel{position:sticky;top:104px}
+    .strip,.metric-row{border-color:rgba(20,55,46,.08)}
+    .panel-card{padding:26px}
+
+    #demo:not(.in-view) .strip-bar i,#architecture:not(.in-view) .arch-bar-track i,#architecture:not(.in-view) .arch-radar-bars i{animation-play-state:paused}
+
+    @media (max-width:1180px){
+      .demo-layout{grid-template-columns:1fr}
+      .demo-grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .product-mockup{min-height:auto}
+      .sym-panel{position:static}
+      .nav-shell{width:auto;max-width:calc(100% - 40px)}
+    }
+    @media (max-width:1020px){
+      .nav-links{gap:2px}
+      .nav-links a{padding:8px 10px;font-size:13px}
+    }
+    @media (max-width:720px){
+      :root{--gutter:14px}
+      .nav-shell{width:auto;max-width:none;padding:0 14px}
+      .page::before{inset:10px 8px;border-radius:26px}
+      .container{width:calc(100% - 28px)}
+      .page-inner{padding:20px 14px}
+      .demo-grid2{grid-template-columns:1fr}
+      .back-top{right:16px;bottom:18px;width:42px;height:42px}
+    }
+    @media (prefers-reduced-motion:reduce){
+      .back-top,.mockup-kpi,.heat,.matrix-cell,.cycle-node{transition:none}
+      .scroll-progress i{transition:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"><i id="scrollProgress"></i></div>
+  <button class="back-top" id="backTop" type="button" aria-label="回到顶部">↑</button>
+  <header class="nav-shell">
+    <nav class="nav" aria-label="页面导航">
+      <a class="brand" href="#top"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21c5-3.2 7.5-7.3 7.5-12.2C14.8 7.1 10.4 8.8 8.6 12 7.5 14.1 8 17 12 21Z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M12 21c-1.7-4.2-.8-7.3 2.7-9.6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span><span class="brand-text"><strong>校园智控碳平台</strong><span>Low-Carbon Campus</span></span></a>
+      <div class="nav-links">
+        <a href="#features">平台特色</a><a href="#campus">核算模型</a><a href="#demo">演示看板</a><a href="#workflow">核算流程</a><a href="#architecture">技术架构</a><a href="#path">减排路径</a><a class="nav-cta" href="#cta">查看方案</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="page hero">
+      <div class="container page-inner">
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow reveal"><i></i>Technology Empowerment · Low-Carbon Campus</div>
+            <h1 class="reveal">把校园碳排放<br /><span style="color:var(--green)">算清楚，看得见，管得住</span></h1>
+            <p class="lead reveal">面向高校教学、科研与生活场景的一体化碳管理展示平台：从能源与活动量归集，到范围1/2/3排放核算、指标矩阵分析和减排路径建议，支撑绿色校园决策与ESG披露。</p>
+            <div class="hero-actions reveal"><a class="btn btn-primary" href="#demo">查看演示看板</a><a class="btn btn-ghost" href="#architecture">技术架构</a></div>
+            <div class="hero-stats stagger reveal">
+              <div class="stat" style="--i:0"><b>3范围</b><span>Scope 1 / 2 / 3 分类归集</span></div><div class="stat" style="--i:1"><b>全链路</b><span>数据—因子—核算—建议</span></div><div class="stat" style="--i:2"><b>可视化</b><span>看板、矩阵与架构图联动</span></div>
+            </div>
+          </div>
+          <div class="hero-visual reveal">
+            <div class="campus-photo">
+              <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EHsybCaePoICzLxO7gRcc9mAnKe" alt="重庆科技大学校园俯瞰实景" loading="eager" />
+              <div class="photo-mask"></div>
+              <span class="photo-source">来源：重庆科技大学官网校园风光</span>
+              <div class="photo-caption"><div><b>真实校园边界与建筑分区</b><span>教学、宿舍、食堂、办公、机房等对象统一归集</span></div><span>实景参考</span></div>
+            </div>
+            <div class="photo-strip" aria-label="校园实景图集">
+              <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QAFmbFA5hoH9BixGLhccMsi9nsw" alt="图书馆实景" loading="lazy" />
+              <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RmNub5s0SovemyxtIStcJnXGnC1" alt="运动区实景" loading="lazy" />
+              <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GOX9bROq4oun2PxOvfGcD86Rn1f" alt="学校南门实景" loading="lazy" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="features">
+      <div class="container page-inner">
+        <div class="section-title reveal"><div class="eyebrow">Why this platform</div><h2>一套平台，覆盖碳管理从数据到决策的关键环节</h2><p>点击任意板块卡片，可展开对应口径、模块与评审关注点。</p></div>
+        <div class="card-grid stagger">
+          <article class="card reveal" style="--i:0" data-detail="detail-1"><div class="icon">◫</div><h3>范围清晰的归集口径</h3><p>按范围1、范围2、范围3组织碳排放指标，区分分户计量与总表分摊。</p><span class="card-link">展开详情 →</span><div class="detail" id="detail-1"><h4>评审关注点</h4><ul><li>对象边界覆盖教学、科研、生活建筑与部门口径。</li><li>直接排放、外购能源间接排放、其他间接排放分层归集。</li><li>分户计量与总表分摊规则可追溯、可复核。</li></ul></div></article>
+          <article class="card reveal" style="--i:1" data-detail="detail-2"><div class="icon">⌁</div><h3>活动量与因子联动</h3><p>以活动数据 × 排放因子的核算逻辑组织数据，统一字段与单位口径。</p><span class="card-link">展开详情 →</span><div class="detail" id="detail-2"><h4>核算链路</h4><ul><li>活动量记录能源类别、时间、分区、来源凭证。</li><li>因子库保留因子键、单位、适用范围与来源说明。</li><li>计算过程可回溯，便于答辩时解释数据形成逻辑。</li></ul></div></article>
+          <article class="card reveal" style="--i:2" data-detail="detail-3"><div class="icon">▦</div><h3>对象 × 指标报表矩阵</h3><p>将楼栋、部门、人群与能源、排放、ESG指标形成矩阵对比。</p><span class="card-link">展开详情 →</span><div class="detail" id="detail-3"><h4>矩阵用途</h4><ul><li>横向识别同类对象异常波动与改善空间。</li><li>纵向检查指标缺口，形成待补数据清单。</li><li>为后续报表、看板和ESG披露提供统一视图。</li></ul></div></article>
+          <article class="card reveal" style="--i:3" data-detail="detail-4"><div class="icon">◍</div><h3>可视化看板表达</h3><p>趋势图、指标卡、架构图与流程面板联动呈现平台能力。</p><span class="card-link">展开详情 →</span><div class="detail" id="detail-4"><h4>展示重点</h4><ul><li>首屏快速说明平台定位、核心流程与技术优势。</li><li>图表只表达清晰结论，避免堆砌无关装饰。</li><li>演示数据与正式口径分离，后续可直接替换。</li></ul></div></article>
+          <article class="card reveal" style="--i:4" data-detail="detail-5"><div class="icon">◇</div><h3>可扩展模块设计</h3><p>围绕采集、核算、报表、建议组织后端能力，便于新增场景。</p><span class="card-link">展开详情 →</span><div class="detail" id="detail-5"><h4>扩展方向</h4><ul><li>接入新能源类型、新指标、新分摊规则。</li><li>支持更多校园楼宇、部门和年度周期数据。</li><li>前端看板与后台管理模块保持一致口径。</li></ul></div></article>
+          <article class="card reveal" style="--i:5" data-detail="detail-6"><div class="icon">✓</div><h3>面向披露与评审</h3><p>兼顾绿色校园、ESG报告和课题评审，数据层级便于追溯。</p><span class="card-link">展开详情 →</span><div class="detail" id="detail-6"><h4>交付价值</h4><ul><li>来源、口径、公式和结果层级可检查。</li><li>适合导师汇报、课题评审和项目申报材料引用。</li><li>正式数据取得后，可替换演示图表形成申报版本。</li></ul></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="campus">
+      <div class="container page-inner">
+        <div class="section-title reveal"><div class="eyebrow">Campus Model</div><h2>可交互校园分区核算模型</h2><p>拖拽旋转立体校园模型，点击建筑分区查看核算方法、核算内容与数据口径；右侧图例按范围1、范围2、范围3说明排放类别与典型活动量，数值均为演示占位，正式结果以平台实测为准。</p></div>
+        <div class="model-grid">
+          <div class="model-stage reveal">
+            <div class="model-orbit" aria-hidden="true"></div>
+            <div class="model-orbit o2" aria-hidden="true"></div>
+            <div class="model-frame">
+              <div class="three-stage" id="threeStage" aria-label="可拖拽360度Three.js校园模型">
+                <div class="three-fallback">3D 校园场景加载中…</div>
+              </div>
+              <div class="drag-hint">拖拽可 360° 旋转 · 点击建筑查看核算口径</div>
+            </div>
+          </div>
+          <div class="model-side">
+            <div class="formula-card reveal">
+              <h3>底层计算公式</h3>
+              <div class="formula">
+                <div class="formula-main">活动数据 <em>×</em> 排放因子 <em>=</em> 碳排放量</div>
+                <ol class="formula-notes">
+                  <li>分项排放：E<sub>i</sub> = AD<sub>i</sub> × EF<sub>i</sub>，单位为 kgCO₂e。</li>
+                  <li>范围汇总：E<sub>总</sub> = ΣE<sub>范围1</sub> + ΣE<sub>范围2</sub> + ΣE<sub>范围3</sub>。</li>
+                  <li>分摊口径：按分户计量优先，总表数据再按人头、面积、部门支出等规则分摊。</li>
+                </ol>
+              </div>
+              <div class="legend-3d" style="margin-top:18px">
+                <div class="legend-row"><div class="legend-chip" aria-hidden="true"></div><div class="legend-body"><b>范围 1 · 直接排放</b><span>化石燃料、移动源等校园内直接产生的排放。</span><div class="legend-meta"><em>燃料燃烧</em><em>车辆燃油</em><em>制冷剂泄漏</em></div></div></div>
+                <div class="legend-row"><div class="legend-chip c2" aria-hidden="true"></div><div class="legend-body"><b>范围 2 · 外购能源间接排放</b><span>外购电力、热力、蒸汽等由外部供应、在校园边界内消耗的能源。</span><div class="legend-meta"><em>外购电力</em><em>热力 / 蒸汽</em><em>制冷辅助用电</em></div></div></div>
+                <div class="legend-row"><div class="legend-chip c3" aria-hidden="true"></div><div class="legend-body"><b>范围 3 · 其他间接排放</b><span>通勤、采购、废弃物、上游材料等价值链相关间接排放。</span><div class="legend-meta"><em>通勤出行</em><em>采购耗材</em><em>废弃物处置</em></div></div></div>
+              </div>
+            </div>
+            <div class="model-cards">
+              <article class="info-card reveal" data-detail="campus-1"><h3>产品特色与适用范围</h3><p>面向高校教学、科研、生活与后勤管理场景，覆盖楼宇、部门、人群、能源类别和排放范围的统一归集。</p><ul class="info-list"><li>适用：绿色校园、课题汇报、ESG披露、后勤能耗复盘。</li><li>特色：口径分层、公式可追溯、图表联动、模块可扩展。</li></ul><div class="detail" id="campus-1"><h4>适用场景</h4><ul><li>高校年度碳足迹核算与分区对比。</li><li>能源账单、人数面积、部门支出等活动量数据归集。</li><li>减排优先级识别与后续跟踪复盘。</li></ul></div></article>
+              <article class="info-card reveal" data-detail="campus-2"><h3>落地性与实施路径</h3><p>先打通数据来源与因子口径，再完成核算汇总、看板展示和建议跟踪，可按学期或年度周期迭代。</p><ul class="info-list"><li>落地：账单凭证、部门统计表、现场分区与因子库逐项核对。</li><li>流程：采集 → 匹配 → 计算 → 汇总 → 建议 → 跟踪。</li></ul><div class="detail" id="campus-2"><h4>落地步骤</h4><ul><li>明确组织边界、核算对象和数据来源责任人。</li><li>补齐活动量、因子单位与分摊规则，标记数据缺口。</li><li>生成分区报表、对比视图和减排跟踪清单。</li></ul></div></article>
+            </div>
+          </div>
+        </div>
+        <div class="detail" id="campus-teach"><h4>教学楼 / 图书馆</h4><ul><li>核算内容：照明、空调、电梯、教学设备用电，纸张打印复印量，废弃办公设备与耗材。</li><li>核算方法：按分区账单归集活动量，匹配电力、纸张和废弃物对应因子。</li><li>数据口径：留存月份、楼栋、设备类别、用量单位与凭证来源。</li></ul></div>
+        <div class="detail" id="campus-dorm"><h4>宿舍楼</h4><ul><li>核算内容：空调、热水器、公共照明用电，自来水，生活热水燃气或热力，生活垃圾量与住宿人天数。</li><li>核算方法：分户计量优先；总表数据按住宿人天数或房间面积分摊。</li><li>数据口径：记录住宿人数、天数、用水用电气量和垃圾清运量。</li></ul></div>
+        <div class="detail" id="campus-canteen"><h4>食堂</h4><ul><li>核算内容：天然气、厨房设备用电，食材米面肉菜油，用水量，厨余垃圾量及处置方式。</li><li>核算方法：能源类按活动量 × 因子核算；食材与废弃物按来源分区记录。</li><li>数据口径：区分燃料、用电、用水、厨余和采购食材类别。</li></ul></div>
+        <div class="detail" id="campus-office"><h4>办公楼</h4><ul><li>核算内容：办公照明、空调、电梯用电，办公用纸复印量，公务出行次数里程，办公用品耗材。</li><li>核算方法：按部门归集电力、纸张、出行和耗材记录。</li><li>数据口径：保留出行次数、里程、交通方式和耗材领用凭证。</li></ul></div>
+        <div class="detail" id="campus-data"><h4>机房 / 信息中心</h4><ul><li>核算内容：服务器与网络设备数量型号、功率利用率，IT设备与制冷空调用电，UPS/变压器损耗，备用柴油量与运行时长，制冷剂类型及补充泄漏量。</li><li>核算方法：设备能耗与制冷能耗分别归集，辅助损耗按运行时长和功率折算。</li><li>数据口径：记录设备清单、运行时长、备用油用量和制冷剂泄漏补充量。</li></ul></div>
+        <div class="detail" id="campus-park"><h4>停车场 / 校车</h4><ul><li>核算内容：班车线路班次座位里程能耗，公务车辆燃油量与里程，师生通勤方式、距离时长问卷。</li><li>核算方法：车辆燃油按里程和油耗归集；通勤问卷作为范围3活动量参考。</li><li>数据口径：记录线路、班次、座位、里程、燃油量和通勤距离时长。</li></ul></div>
+        <div class="detail" id="campus-green"><h4>绿化区</h4><ul><li>核算内容：绿地面积、乔灌草面积、树种数量、树龄郁闭度、绿化用水、维护机械能耗。</li><li>核算方法：用水与机械能耗按活动量核算；绿地面积作为碳汇或管理边界参考。</li><li>数据口径：记录植物类型、面积、用水和维护机械用油/用电量。</li></ul></div>
+        <div class="detail" id="campus-waste"><h4>垃圾站 / 环卫</h4><ul><li>核算内容：生活垃圾、厨余、可回收电子废弃物产生清运量，处置方式，回收填埋焚烧危废量，污水处理量和废弃物来源分区。</li><li>核算方法：按废弃物类别和处置方式匹配对应因子；污水处理量单独记录。</li><li>数据口径：记录清运量、来源分区、处置方式和危废类别。</li></ul></div>
+      </div>
+    </section>
+
+    <section class="page" id="demo">
+      <div class="container page-inner">
+        <div class="section-title reveal"><div class="eyebrow">Live Demo</div><h2>校园碳核算演示看板</h2><p>主区域展示后台看板的信息框架：侧边导航、归集指标、趋势图与核算流程；右侧集中呈现归集进度、因子匹配和减排跟踪示例。当前为界面示意，正式接入真实平台截图、录屏或动图后可直接替换。</p></div>
+        <div class="demo-layout">
+          <div class="product-mockup reveal" aria-label="后台看板界面示意">
+            <div class="mockup-bar"><i></i><i></i><i></i><span>校园智控碳平台 · 后台看板（界面示意）</span></div>
+            <div class="mockup-body">
+              <aside class="mockup-side"><b>总览看板</b><span>楼栋能耗</span><span>排放归集</span><span>因子库</span><span>指标矩阵</span><span>减排建议</span></aside>
+              <div class="mockup-main">
+                <div class="mockup-kpis"><div class="mockup-kpi"><small>已归集对象</small><b><span class="count-num" data-count="8">0</span> 类</b></div><div class="mockup-kpi"><small>活动量类别</small><b>电 / 气 / 水</b></div><div class="mockup-kpi"><small>范围口径</small><b>1 · 2 · 3</b></div></div>
+                <div class="mockup-chart"><svg viewBox="0 0 360 150" preserveAspectRatio="none"><defs><linearGradient id="mockArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fbd86" stop-opacity=".28"/><stop offset="1" stop-color="#2fbd86" stop-opacity=".02"/></linearGradient></defs><path d="M20 118 L78 86 L136 98 L194 58 L252 72 L330 34 L330 138 L20 138 Z" fill="url(#mockArea)"/><path class="line-path" d="M20 118 L78 86 L136 98 L194 58 L252 72 L330 34" fill="none" stroke="#0b6b4b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="dot d1" cx="78" cy="86" r="6" fill="#2fbd86"/><circle class="dot d2" cx="194" cy="58" r="6" fill="#2fbd86"/><circle class="dot d3" cx="330" cy="34" r="6" fill="#0b6b4b"/></svg></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel-card reveal"><div class="chart-title"><span>核算与减排进度</span><span>示例展示</span></div><div class="strips">
+            <div class="strip" style="--w:72%"><div class="strip-head"><span>电力活动量归集进度</span><span>72%</span></div><div class="strip-bar"><i></i></div></div>
+            <div class="strip" style="--w:58%"><div class="strip-head"><span>排放因子匹配覆盖</span><span>58%</span></div><div class="strip-bar"><i></i></div></div>
+            <div class="strip" style="--w:84%"><div class="strip-head"><span>减排建议生成完成度</span><span>84%</span></div><div class="strip-bar"><i></i></div></div>
+          </div><div class="flow-rail"><div class="flow-pill"><i>采</i>数据采集</div><div class="flow-pill"><i>算</i>因子核算</div><div class="flow-pill"><i>汇</i>矩阵汇总</div><div class="flow-pill"><i>策</i>建议跟踪</div></div></div>
+          <div class="panel-card reveal"><div class="chart-title"><span>归集口径</span><span>范围 1 · 2 · 3</span></div><div class="strips">
+            <div class="strip"><div class="strip-head"><span>范围 1：校园直接排放</span><b>化石燃料 / 公务车辆</b></div></div>
+            <div class="strip"><div class="strip-head"><span>范围 2：外购能源间接排放</span><b>电力 / 热力</b></div></div>
+            <div class="strip"><div class="strip-head"><span>范围 3：其他间接排放</span><b>人员 / 出行 / 采购</b></div></div>
+          </div></div>
+          <div class="panel-card reveal"><div class="chart-title"><span>看板状态</span><span>待实测确认</span></div><div class="strips">
+            <div class="strip"><div class="strip-head"><span>数据来源</span><b>账单 / 凭证 / 部门报表</b></div></div>
+            <div class="strip"><div class="strip-head"><span>展示口径</span><b>示例演示，不作实测结论</b></div></div>
+            <div class="strip"><div class="strip-head"><span>后续替换</span><b>真实截图 / 录屏 / 动图</b></div></div>
+          </div></div>
+        </div>
+        <div class="demo-grid2">
+          <article class="demo-mini reveal"><h3>范围归集概览</h3><p>三类排放分层归集，便于评审时解释边界与口径。</p><div class="donut" aria-hidden="true"><span>72%</span></div><div class="metric-row"><span>已归集指标</span><b>示例口径</b></div></article>
+          <article class="demo-mini reveal"><h3>楼栋能耗热力</h3><p>按分区和建筑识别重点用能环节，辅助减排优先级判断。</p><div class="heatmap" aria-hidden="true"><div class="heat"></div><div class="heat"></div><div class="heat"></div><div class="heat"></div><div class="heat"></div><div class="heat"></div><div class="heat"></div><div class="heat"></div><div class="heat"></div><div class="heat"></div><div class="heat"></div><div class="heat"></div><div class="heat"></div><div class="heat"></div><div class="heat"></div><div class="heat"></div></div><div class="metric-row"><span>热点对象</span><b>待实测确认</b></div></article>
+          <article class="demo-mini reveal"><h3>减排跟踪闭环</h3><p>措施、活动量变化与排放结果纳入同一视图持续跟踪。</p><div class="metric-row"><span>措施分类</span><b>节能 / 替代 / 管理</b></div><div class="metric-row"><span>跟踪方式</span><b>指标周期对比</b></div><div class="metric-row"><span>汇报用途</span><b>ESG / 绿色校园</b></div></article>
+          <article class="demo-mini reveal"><h3>核算公式口径</h3><p>活动量与排放因子相乘形成排放量，再按范围和楼栋汇总。</p><div class="metric-row"><span>基础公式</span><b>活动量 × 因子</b></div><div class="metric-row"><span>汇总层级</span><b>楼栋 / 范围 / 年度</b></div><div class="metric-row"><span>结果用途</span><b>对比 / 建议 / 汇报</b></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="workflow">
+      <div class="container page-inner">
+        <div class="section-title reveal"><div class="eyebrow">Workflow</div><h2>从校园活动数据到减排建议的四步闭环</h2><p>流程节点按采集、匹配、汇总、建议依次推进，标签用于说明每一步的输入、规则和产出。</p></div>
+        <div class="symmetric">
+          <div class="sym-panel reveal">
+            <div class="flow-rail"><div class="flow-pill"><i>采</i>数据采集</div><div class="flow-pill"><i>算</i>因子核算</div><div class="flow-pill"><i>汇</i>矩阵汇总</div><div class="flow-pill"><i>策</i>建议跟踪</div></div>
+            <div class="line-chart" aria-label="核算流程趋势演示图"><svg viewBox="0 0 520 220" preserveAspectRatio="none"><defs><linearGradient id="areaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fbd86" stop-opacity=".28"/><stop offset="1" stop-color="#2fbd86" stop-opacity=".02"/></linearGradient></defs><path class="area-path" d="M30 168 L130 128 L230 142 L330 86 L430 104 L490 62 L490 200 L30 200 Z" fill="url(#areaG)"/><path class="line-path" d="M30 168 L130 128 L230 142 L330 86 L430 104 L490 62" fill="none" stroke="#0b6b4b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle class="dot d1" cx="130" cy="128" r="7" fill="#2fbd86"/><circle class="dot d2" cx="230" cy="142" r="7" fill="#2fbd86"/><circle class="dot d3" cx="330" cy="86" r="7" fill="#0b6b4b"/><circle class="dot d4" cx="490" cy="62" r="7" fill="#0b6b4b"/></svg></div>
+          </div>
+          <div class="workflow stagger">
+            <article class="step reveal" style="--i:0" data-detail="workflow-1"><div class="flow-step" aria-hidden="true">01</div><h3>数据采集</h3><p>归集电、气、水、账单、人数、面积、部门支出等活动量数据，并标注来源与口径。</p><div class="mini-track"><i style="--p:72%"></i></div><div class="flow-mini"><span>电 / 气 / 水</span><span>人数 / 面积</span><span>部门支出</span></div><div class="detail" id="workflow-1"><h4>输入与产出</h4><ul><li>输入：能源账单、人头面积、部门预算与活动量记录。</li><li>口径：按时间、分区、能源类别和核算对象留存来源。</li><li>产出：可进入因子匹配环节的标准化活动量数据。</li></ul></div></article>
+            <article class="step reveal" style="--i:1" data-detail="workflow-2"><div class="flow-step" aria-hidden="true">02</div><h3>因子匹配</h3><p>按能源类别、排放范围和核算对象匹配对应排放因子，保留单位与计算依据。</p><div class="mini-track"><i style="--p:58%"></i></div><div class="flow-mini"><span>因子键</span><span>单位</span><span>适用范围</span></div><div class="detail" id="workflow-2"><h4>规则说明</h4><ul><li>因子库保留因子键、单位、适用范围和来源说明。</li><li>不同能源与排放范围分别匹配，避免口径混用。</li><li>因子缺口先标记待补，不以估算值冒充正式数据。</li></ul></div></article>
+            <article class="step reveal" style="--i:2" data-detail="workflow-3"><div class="flow-step" aria-hidden="true">03</div><h3>核算汇总</h3><p>完成活动量 × 因子计算、分摊归集、范围汇总和指标矩阵生成。</p><div class="mini-track"><i style="--p:80%"></i></div><div class="flow-mini"><span>范围 1</span><span>范围 2</span><span>范围 3</span></div><div class="detail" id="workflow-3"><h4>核算链路</h4><ul><li>按分户计量与总表分摊规则归集对象数据。</li><li>分别汇总范围1、范围2、范围3排放结果。</li><li>生成对象 × 指标矩阵，支撑异常对比和缺口识别。</li></ul></div></article>
+            <article class="step reveal" style="--i:3" data-detail="workflow-4"><div class="flow-step" aria-hidden="true">04</div><h3>路径建议</h3><p>识别高耗环节与数据缺口，形成减排优先级、跟踪指标和后续管理建议。</p><div class="mini-track"><i style="--p:84%"></i></div><div class="flow-mini"><span>节能</span><span>替代</span><span>管理</span></div><div class="detail" id="workflow-4"><h4>建议闭环</h4><ul><li>优先关注高耗楼栋、部门和能源类别。</li><li>措施分为节能、替代、管理三类，便于跟踪复盘。</li><li>结果可服务后勤管理、课题汇报与ESG披露口径。</li></ul></div></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="architecture">
+      <div class="container page-inner">
+        <div class="section-title reveal"><div class="eyebrow">System Architecture</div><h2>前后端分离的技术架构，支持持续扩展校园碳管理模块</h2><p>本页仅展示技术方案分层；具体模块可按正式项目的实现状态继续调整。</p></div>
+        <div class="arch reveal">
+          <div class="arch-grid">
+            <div>
+              <div class="arch-layer"><div class="layer-name">前端展示层</div><div class="layer-nodes"><div class="node"><b>登录与门户</b><span>身份入口 · 品牌视觉</span></div><div class="node"><b>能源看板</b><span>趋势 · 指标卡 · 对比</span></div><div class="node"><b>指标矩阵</b><span>对象 × 指标报表</span></div><div class="node"><b>后台管理</b><span>因子 · 数据 · 规则</span></div></div></div>
+              <div class="arch-layer"><div class="layer-name">服务逻辑层</div><div class="layer-nodes"><div class="node"><b>采集接口</b><span>活动量数据接入</span></div><div class="node"><b>核算引擎</b><span>因子匹配 · 汇总分摊</span></div><div class="node"><b>报表服务</b><span>矩阵 · 视图 · 导出</span></div><div class="node"><b>建议规则</b><span>缺口识别 · 优先级</span></div></div></div>
+              <div class="arch-layer"><div class="layer-name">数据支撑层</div><div class="layer-nodes"><div class="node"><b>业务数据库</b><span>对象 · 指标 · 记录</span></div><div class="node"><b>因子库</b><span>因子键 · 单位 · 来源</span></div><div class="node"><b>时序活动量</b><span>月度/分区/分类</span></div><div class="node"><b>配置字典</b><span>口径 · 标签 · 规则</span></div></div></div>
+            </div>
+            <div class="arch-chart">
+              <h3>分层能力演示视图</h3>
+              <div class="arch-bars">
+                <div class="arch-bar"><span>展示交互</span><div class="arch-bar-track"><i style="width:88%"></i></div><b>88%</b></div>
+                <div class="arch-bar"><span>核算逻辑</span><div class="arch-bar-track"><i style="width:82%"></i></div><b>82%</b></div>
+                <div class="arch-bar"><span>数据归集</span><div class="arch-bar-track"><i style="width:76%"></i></div><b>76%</b></div>
+                <div class="arch-bar"><span>规则可扩展</span><div class="arch-bar-track"><i style="width:84%"></i></div><b>84%</b></div>
+              </div>
+              <div class="arch-flow" aria-label="技术架构流程图演示"><div class="arch-flow-node"><b>数据接入</b>活动量记录</div><div class="arch-flow-node"><b>规则处理</b>匹配与汇总</div><div class="arch-flow-node"><b>结果输出</b>看板与建议</div></div>
+              <div class="arch-mini">
+                <div class="arch-line" aria-label="架构处理趋势动画演示"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><defs><linearGradient id="archArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fbd86" stop-opacity=".24"/><stop offset="1" stop-color="#2fbd86" stop-opacity=".02"/></linearGradient></defs><path d="M20 92 L80 68 L140 76 L200 42 L260 54 L300 28 L300 110 L20 110 Z" fill="url(#archArea)"/><path class="line-path" d="M20 92 L80 68 L140 76 L200 42 L260 54 L300 28" fill="none" stroke="#0b6b4b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle class="dot d1" cx="80" cy="68" r="5" fill="#2fbd86"/><circle class="dot d2" cx="200" cy="42" r="5" fill="#2fbd86"/><circle class="dot d3" cx="300" cy="28" r="5" fill="#0b6b4b"/></svg></div>
+                <div class="arch-radar"><b>模块能力分布</b><div class="arch-radar-bars"><span><em>前端</em><i style="width:86%"></i><b>86%</b></span><span><em>核算</em><i style="width:80%"></i><b>80%</b></span><span><em>数据</em><i style="width:74%"></i><b>74%</b></span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="path">
+      <div class="container page-inner">
+        <div class="split">
+          <div class="panel-card reveal"><div class="eyebrow">Reduction Path</div><h2>减排路径如何从平台结果中生长出来</h2><ul class="check-list"><li>先识别重点用能建筑、部门和能源类别，找到减排优先级。</li><li>用指标矩阵对比同类对象，发现异常波动与改善空间。</li><li>将节能措施、活动量变化和排放结果纳入后续跟踪。</li><li>形成面向后勤管理、教学科研和ESG披露的统一汇报口径。</li></ul><div class="reduction-cycle" aria-label="减排闭环流程图"><div class="cycle-node"><b>识别</b><span>重点对象</span></div><div class="cycle-node"><b>对比</b><span>同类基准</span></div><div class="cycle-node"><b>措施</b><span>节能替代</span></div><div class="cycle-node"><b>跟踪</b><span>周期复盘</span></div></div></div>
+          <div class="panel-card reveal"><div class="eyebrow">Indicator Map</div><h2>校园碳指标覆盖方向</h2><div class="matrix"><div class="matrix-cell"><b>范围1</b><span>化石燃料、移动源等直接排放</span></div><div class="matrix-cell"><b>范围2</b><span>外购电力、热力等间接排放</span></div><div class="matrix-cell"><b>范围3</b><span>通勤、采购、废弃物等间接项</span></div><div class="matrix-cell"><b>社会绩效</b><span>师生、服务、安全与活动数据</span></div></div><div class="drag-list" aria-label="可拖拽排序的减排优先级示例"><div class="drag-item" draggable="true"><span>用电结构优化</span><span class="drag-handle">⋮⋮</span></div><div class="drag-item" draggable="true"><span>高耗楼栋检修</span><span class="drag-handle">⋮⋮</span></div><div class="drag-item" draggable="true"><span>数据缺口补齐</span><span class="drag-handle">⋮⋮</span></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="cta">
+      <div class="container page-inner">
+        <div class="cta reveal">
+          <div class="eyebrow">Next Step</div>
+          <h2>把真实平台截图、录屏和指标数据接入页面，形成答辩展示版本</h2>
+          <p>当前页面已预留演示图表与素材位；后续可补充真实平台界面、校园实景、项目里程碑和团队分工，使页面更有说服力。</p>
+          <div class="hero-actions" style="justify-content:center"><a class="btn btn-primary" href="#top">返回首屏</a><a class="btn btn-ghost" href="#demo">查看演示</a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="container footer-inner"><span>校园智控碳平台 · 科技赋能下的校园碳核算与减排路径</span><span>本页面为宣传展示稿，正式指标与数据以平台实测口径为准。</span></div></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-dot"></span><div><b>操作已记录</b><br /><small>示例提示：正式接入数据后可展示保存、导出或筛选结果。</small></div></div>
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal" id="modalPanel">
+      <div class="modal-top">
+        <div>
+          <div class="icon" id="modalIcon" aria-hidden="true">◫</div>
+          <h3 id="modalTitle">平台特色详情</h3>
+          <p class="modal-lead" id="modalLead"></p>
+        </div>
+        <button class="modal-close" id="modalClose" type="button" aria-label="关闭详情">×</button>
+      </div>
+      <div class="detail" id="modalDetail"></div>
+      <span class="modal-tag">示例演示内容 · 正式口径以平台实测为准</span>
+    </div>
+  </div>
+
+  <script>
+    const revealObserver = new IntersectionObserver((entries)=>{entries.forEach((entry)=>{if(entry.isIntersecting){entry.target.classList.add('in');revealObserver.unobserve(entry.target);}})},{threshold:0.12});
+    document.querySelectorAll('.reveal').forEach((el)=>revealObserver.observe(el));
+
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalPanel = document.getElementById('modalPanel');
+    const modalIcon = document.getElementById('modalIcon');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalLead = document.getElementById('modalLead');
+    const modalDetail = document.getElementById('modalDetail');
+    const modalClose = document.getElementById('modalClose');
+    let lastTrigger = null;
+
+    const openModal = (card)=>{
+      const detail = document.getElementById(card.dataset.detail);
+      lastTrigger = card;
+      const icon = card.querySelector('.icon')?.textContent.trim() || '◫';
+      const title = card.querySelector('h3')?.textContent.trim() || card.querySelector('b')?.textContent.trim() || '平台详情';
+      const lead = card.querySelector('p')?.textContent.trim() || '点击模型或卡片后，在中央弹窗查看核算方法、核算内容与数据口径。';
+      modalIcon.textContent = icon;
+      modalTitle.textContent = title;
+      modalLead.textContent = lead;
+      if(detail){
+        modalDetail.innerHTML = detail.innerHTML;
+      }else{
+        const rows = [...card.querySelectorAll('.metric-row')].map((row)=>{
+          const label = row.querySelector('span')?.textContent.trim() || '';
+          const value = row.querySelector('b')?.textContent.trim() || '';
+          return `<li><strong>${label}</strong>：${value}</li>`;
+        }).join('');
+        modalDetail.innerHTML = rows ? `<h4>关键信息</h4><ul>${rows}</ul>` : '';
+      }
+      modalBackdrop.classList.add('show');
+      document.body.style.overflow = 'hidden';
+      modalClose.focus();
+    };
+    const closeModal = ()=>{
+      modalBackdrop.classList.remove('show');
+      document.body.style.overflow = '';
+      if(lastTrigger) lastTrigger.focus();
+    };
+    document.querySelectorAll('.card, .step, .info-card, .demo-mini').forEach((card)=>{
+      card.addEventListener('click', ()=>{ if(!card.dataset.dragged) openModal(card); });
+      card.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){e.preventDefault(); openModal(card);} });
+      card.setAttribute('role','button'); card.setAttribute('tabindex','0');
+    });
+
+    const modelFrame = document.querySelector('.model-frame');
+    const threeStage = document.getElementById('threeStage');
+    if(modelFrame && threeStage && window.THREE){
+      try{
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.Fog(0xeef5f0, 14, 26);
+      const camera = new THREE.PerspectiveCamera(42, threeStage.clientWidth / threeStage.clientHeight, .1, 100);
+      camera.position.set(7.5, 6.2, 8.5);
+      const testCanvas = document.createElement('canvas');
+      if(!testCanvas.getContext('webgl2') && !testCanvas.getContext('webgl')) throw new Error('WebGL unavailable');
+      const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, powerPreference:'high-performance'});
+      renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(threeStage.clientWidth,threeStage.clientHeight); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      threeStage.appendChild(renderer.domElement);
+      const fallback = threeStage.querySelector('.three-fallback'); if(fallback) fallback.remove();
+      scene.add(new THREE.AmbientLight(0xffffff, .72));
+      const sun = new THREE.DirectionalLight(0xffffff, 1.15); sun.position.set(6,9,5); sun.castShadow = true; sun.shadow.mapSize.set(1024,1024); sun.shadow.camera.left=-9; sun.shadow.camera.right=9; sun.shadow.camera.top=8; sun.shadow.camera.bottom=-8; scene.add(sun);
+      const fill = new THREE.DirectionalLight(0xddefff, .42); fill.position.set(-6,5,-6); scene.add(fill);
+      const ground = new THREE.Mesh(new THREE.BoxGeometry(15,.35,10), new THREE.MeshStandardMaterial({color:0xddeee2, roughness:.85}));
+      ground.position.y = -.18; ground.receiveShadow = true; scene.add(ground);
+      const lawn = new THREE.Mesh(new THREE.BoxGeometry(14.4,.08,9.4), new THREE.MeshStandardMaterial({color:0xcfe8d6, roughness:.9}));
+      lawn.position.y = .02; lawn.receiveShadow = true; scene.add(lawn);
+      const road = new THREE.Mesh(new THREE.BoxGeometry(13,.06,1.1), new THREE.MeshStandardMaterial({color:0xf6f7f6, roughness:.65}));
+      road.position.y = .08; road.rotation.y = -.18; scene.add(road);
+      const road2 = new THREE.Mesh(new THREE.BoxGeometry(1.1,.06,8.6), new THREE.MeshStandardMaterial({color:0xf6f7f6, roughness:.65}));
+      road2.position.set(-.2,.09,0); road2.rotation.y = -.18; scene.add(road2);
+      const plaza = new THREE.Mesh(new THREE.BoxGeometry(2.4,.08,2.4), new THREE.MeshStandardMaterial({color:0xffffff, roughness:.75}));
+      plaza.position.set(0,.1,0); scene.add(plaza);
+      const buildings = [
+        {key:'campus-teach', name:'教学楼', pos:[-3.5,1.35,-1.8], size:[2.1,2.7,1.7], color:0xf5f2ea, type:'block'},
+        {key:'campus-dorm', name:'宿舍楼', pos:[3.4,1.55,-2], size:[1.8,3.1,1.8], color:0xf7fbf8, type:'tower'},
+        {key:'campus-canteen', name:'食堂', pos:[-3.2,1.05,1.9], size:[2.1,1.7,1.6], color:0xfff3e8, type:'hall'},
+        {key:'campus-office', name:'办公楼', pos:[3.2,1.15,1.7], size:[2,1.9,1.6], color:0xffffff, type:'stepped'},
+        {key:'campus-data', name:'机房', pos:[0,1.3,0], size:[1.7,2.5,1.7], color:0xeef7fb, type:'server'},
+        {key:'campus-park', name:'停车场', pos:[-1.5,.45,2.8], size:[1.9,.8,1.2], color:0xf2f6f4, type:'lot'},
+        {key:'campus-green', name:'绿化区', pos:[1.9,.35,2.6], size:[1.7,.7,1.3], color:0xeaf6ec, type:'garden'},
+        {key:'campus-waste', name:'垃圾站', pos:[4.6,.5,-.2], size:[1.3,1,1.2], color:0xf4f7f5, type:'shed'}
+      ];
+      const meshList = [];
+      const labels = [];
+      const mat = (color, rough=.65, metal=.04)=>new THREE.MeshStandardMaterial({color, roughness:rough, metalness:metal});
+      const addBox=(parent,w,h,d,color,x,y,z,rough,metal)=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color,rough,metal)); m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; parent.add(m); return m; };
+      const addWindow=(parent,w,h,d,color,x,y,z)=>{ const win=new THREE.Mesh(new THREE.BoxGeometry(w*.82,h*.14,d*.06),new THREE.MeshStandardMaterial({color:color, roughness:.32, metalness:.12, transparent:true, opacity:.82})); win.position.set(x,y,z+d*.5+.035); parent.add(win); };
+      const addTree=(parent,x,z,s=1)=>{ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.08*s,.1*s,.42*s,7),mat(0x8a6a4f,.75)); trunk.position.set(x,.21*s,z); trunk.castShadow=true; parent.add(trunk); const crown=new THREE.Mesh(new THREE.ConeGeometry(.34*s,.72*s,9),mat(0x2f9d68,.8)); crown.position.set(x,.72*s,z); crown.castShadow=true; parent.add(crown); };
+      buildings.forEach((b)=>{
+        const group = new THREE.Group();
+        group.position.set(...b.pos);
+        const [w,h,d] = b.size;
+        if(b.type==='tower'){
+          addBox(group,w,h,d,b.color,0,0,0);
+          addBox(group,w*.92,h*.18,d*.92,0xeadfc8,0,h/2+.08,0);
+          addBox(group,w*.72,h*.16,d*.76,b.color,0,h/2+.24,0);
+          for(let f=1;f<=3;f++) addWindow(group,w*.86,h*.16,d,0x8fb7c9,0,-h*.28+f*h*.22,0);
+        } else if(b.type==='hall'){
+          addBox(group,w,h,d,b.color,0,0,0);
+          const roof = new THREE.Mesh(new THREE.CylinderGeometry(w*.58,w*.62,d*.28,4,1),mat(0x2fbd86,.55));
+          roof.rotation.y = Math.PI/4; roof.position.y = h/2+.1; group.add(roof);
+          addWindow(group,w*.7,h*.5,d,0x9db8c7,0,.02,0);
+        } else if(b.type==='stepped'){
+          addBox(group,w*.96,h*.42,d,b.color,0,0,0);
+          addBox(group,w*.72,h*.38,d*.9,0xf4f8f6,-.12,h*.4,0);
+          addBox(group,w*.48,h*.2,d*.76,0xffffff,-.22,h*.68,0);
+          for(let f=1;f<=2;f++) addWindow(group,w*.78,h*.16,d,0x8fb7c9,0,-h*.18+f*h*.26,0);
+        } else if(b.type==='server'){
+          addBox(group,w,h,d,b.color,0,0,0);
+          for(let i=-1;i<=1;i++) addBox(group,w*.16,h*.72,d*.1,0x8fcbe6,i*w*.28,0,.05);
+          addBox(group,w*.8,.16,d*.84,0x2f9fc7,0,h/2+.1,0);
+          addWindow(group,w*.72,h*.55,d,0x6ea8bf,0,.08,.02);
+        } else if(b.type==='lot'){
+          addBox(group,w,h,d,b.color,0,0,0);
+          [-0.55,0,0.55].forEach(x=>addBox(group,.28,.18,.7,0x7d93a8,x,.14,0));
+        } else if(b.type==='garden'){
+          addBox(group,w,h,d,b.color,0,0,0);
+          [[-.4,.18,.9],[.35,.12,1.05],[0,.3,1.15]].forEach(([x,z,s])=>addTree(group,x,z,s));
+        } else if(b.type==='shed'){
+          addBox(group,w*.9,h*.78,d,b.color,0,0,0);
+          addBox(group,w,h*.22,d*1.08,0x9db7a7,0,h*.5,0);
+        } else {
+          addBox(group,w,h,d,b.color,0,0,0);
+          addBox(group,w*.92,.18,d*.92,0x2fbd86,0,h/2+.1,0);
+          for(let f=1;f<=3;f++) addWindow(group,w*.78,h*.16,d,0x8fb7c9,0,-h*.26+f*h*.21,0);
+        }
+        group.userData = {detail:b.key, title:b.name};
+        scene.add(group);
+        group.traverse((obj)=>{ if(obj.isMesh){ obj.userData = group.userData; meshList.push(obj); } });
+        const label = document.createElement('div'); label.className='three-label'; label.textContent=b.name; threeStage.appendChild(label); labels.push({label, top:b.pos[1]+h/2+.35, group});
+      });
+      let targetX=.55, targetY=.2, rotY=.2; let dragging=false, moved=false, sx=0, sy=0;
+      let hoverMesh=null; const hoverBox=new THREE.Box3();
+      const applyCamera = ()=>{ camera.position.set( Math.sin(rotY)*11.5, 6.2+targetX*2, Math.cos(rotY)*11.5 ); camera.lookAt(0,0,0); };
+      const startDrag=(x,y)=>{dragging=true;moved=false;sx=x;sy=y;modelFrame.classList.add('dragging')};
+      const moveDrag=(x,y)=>{if(!dragging)return;const dx=x-sx,dy=y-sy;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;rotY-=dx*.006;targetX=Math.max(-.3,Math.min(1,targetX-dy*.004));sx=x;sy=y;applyCamera()};
+      const endDrag=()=>{dragging=false;modelFrame.classList.remove('dragging')};
+      modelFrame.addEventListener('pointerdown',e=>startDrag(e.clientX,e.clientY));
+      modelFrame.addEventListener('pointermove',e=>moveDrag(e.clientX,e.clientY));
+      modelFrame.addEventListener('pointerup',endDrag); modelFrame.addEventListener('pointercancel',endDrag); modelFrame.addEventListener('pointerleave',endDrag);
+      const ray = new THREE.Raycaster(); const pointer = new THREE.Vector2();
+      const pick=(e)=>{ const rect = renderer.domElement.getBoundingClientRect(); pointer.set(((e.clientX-rect.left)/rect.width)*2-1, -((e.clientY-rect.top)/rect.height)*2+1); ray.setFromCamera(pointer,camera); return ray.intersectObjects(meshList)[0]; };
+      modelFrame.addEventListener('pointermove',(e)=>{ if(dragging) return; const hit=pick(e); if(hoverMesh && hoverMesh!==hit?.object){ hoverMesh.scale.setScalar(1); hoverMesh=null; } if(hit){ hoverMesh=hit.object; hit.object.scale.setScalar(1.05); modelFrame.style.cursor='pointer'; } else modelFrame.style.cursor='grab'; });
+      modelFrame.addEventListener('click',(e)=>{
+        if(moved) return;
+        const hit = pick(e);
+        if(hit){ const fake = {dataset:{detail:hit.object.userData.detail}, querySelector:(sel)=>sel==='h3'?{textContent:hit.object.userData.title}:null, textContent:''}; openModal(fake); }
+      });
+      applyCamera();
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+      const updateLabels=()=>{
+        const rect=renderer.domElement.getBoundingClientRect();
+        labels.forEach(({label,top,group})=>{
+          const p=new THREE.Vector3(group.position.x, top, group.position.z).project(camera);
+          const visible=p.z<1 && p.z>-1;
+          label.style.opacity=visible?'1':'0';
+          label.style.left=((p.x+1)/2*rect.width)+'px';
+          label.style.top=((-p.y+1)/2*rect.height)+'px';
+        });
+      };
+      const animate=()=>{ if(!reduceMotion) rotY += .0012; applyCamera(); updateLabels(); renderer.render(scene,camera); requestAnimationFrame(animate); }; animate();
+      window.addEventListener('resize',()=>{ const w=threeStage.clientWidth; camera.aspect=w/threeStage.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(w,threeStage.clientHeight); });
+      }catch(err){ threeStage.innerHTML = '<div class="three-fallback">当前环境不支持 WebGL，已保留示意模型；在支持 WebGL 的浏览器中可查看 3D 校园。</div>'; }
+    }
+    modalClose.addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', (e)=>{ if(e.target === modalBackdrop) closeModal(); });
+    document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape' && modalBackdrop.classList.contains('show')) closeModal(); });
+
+    const navLinks = [...document.querySelectorAll('.nav-links a[href^="#"]')];
+    const sections = navLinks.map((a)=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+    const navObserver = new IntersectionObserver((entries)=>{
+      entries.forEach((entry)=>{
+        if(entry.isIntersecting){
+          navLinks.forEach((a)=>a.classList.toggle('active', a.getAttribute('href')===`#${entry.target.id}`));
+        }
+      });
+    },{rootMargin:'-35% 0px -55% 0px'});
+    sections.forEach((sec)=>navObserver.observe(sec));
+
+    const toast = document.getElementById('toast');
+    let toastTimer;
+    const showToast = (message)=>{
+      if(message) toast.querySelector('small').textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=>toast.classList.remove('show'), 2600);
+    };
+    document.querySelectorAll('.btn-primary, .card').forEach((el)=>{
+      el.addEventListener('click', ()=>{
+        if(el.classList.contains('card')) return;
+        showToast('示例提示：已进入对应展示板块。');
+      });
+    });
+
+    const dragItems = [...document.querySelectorAll('.drag-item')];
+    let listDrag = null;
+    dragItems.forEach((item)=>{
+      item.addEventListener('dragstart', (e)=>{ listDrag = item; item.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; });
+      item.addEventListener('dragend', ()=>{ item.classList.remove('dragging'); listDrag = null; showToast('示例提示：优先级顺序已更新。'); });
+      item.addEventListener('dragover', (e)=>{
+        e.preventDefault();
+        if(listDrag && listDrag !== item) item.parentNode.insertBefore(listDrag, item);
+      });
+    });
+
+    const scrollProgress = document.getElementById('scrollProgress');
+    const backTop = document.getElementById('backTop');
+    const updateScrollUI = ()=>{
+      const doc = document.documentElement;
+      const maxScroll = doc.scrollHeight - doc.clientHeight;
+      const ratio = maxScroll > 0 ? doc.scrollTop / maxScroll : 0;
+      scrollProgress.style.transform = `scaleX(${Math.max(0, Math.min(1, ratio))})`;
+      backTop.classList.toggle('show', doc.scrollTop > 640);
+    };
+    window.addEventListener('scroll', updateScrollUI, {passive:true});
+    updateScrollUI();
+    backTop.addEventListener('click', ()=>window.scrollTo({top:0, behavior:'smooth'}));
+
+    const viewObserver = new IntersectionObserver((entries)=>{
+      entries.forEach((entry)=>{
+        if(!entry.isIntersecting) return;
+        entry.target.classList.add('in-view');
+        entry.target.querySelectorAll('[data-count]').forEach((num)=>{
+          const target = Number(num.dataset.count) || 0;
+          const started = performance.now();
+          const duration = 900;
+          const tick = (now)=>{
+            const p = Math.min(1, (now - started) / duration);
+            const eased = 1 - Math.pow(1 - p, 3);
+            num.textContent = Math.round(target * eased);
+            if(p < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        });
+        viewObserver.unobserve(entry.target);
+      });
+    }, {threshold:.22});
+    document.querySelectorAll('#demo, #architecture').forEach((sec)=>viewObserver.observe(sec));
+
+    const mockNavItems = [...document.querySelectorAll('.mockup-side span')];
+    mockNavItems.forEach((item)=>{
+      item.setAttribute('role','button');
+      item.setAttribute('tabindex','0');
+      const activate = ()=>{
+        mockNavItems.forEach((nav)=>nav.classList.remove('active'));
+        item.classList.add('active');
+        showToast(`演示框架：${item.textContent.trim()}。当前为静态界面示意，接入真实后台后可替换为对应截图或数据。`);
+      };
+      item.addEventListener('click', activate);
+      item.addEventListener('keydown', (e)=>{
+        if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); activate(); }
+      });
+    });
+  </script>
+</body>
+</html>
